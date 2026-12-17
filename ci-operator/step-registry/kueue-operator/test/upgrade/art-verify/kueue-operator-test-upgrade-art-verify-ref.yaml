@@ -1,0 +1,46 @@
+ref:
+  as: kueue-operator-test-upgrade-art-verify
+  from_image:
+    name: cli-jq
+    namespace: ocp
+    tag: latest
+  commands: kueue-operator-test-upgrade-art-verify-commands.sh
+  timeout: 3000s
+  resources:
+    requests:
+      cpu: 200m
+      memory: 300Mi
+  env:
+  - name: KUEUE_INDEX_IMAGE_REPO
+    default: "quay.io/redhat-user-workloads/ocp-art-tenant/art-fbc"
+    documentation: ART FBC repository; KUEUE_INDEX_IMAGE_TAG_TARGET is resolved against it.
+  - name: KUEUE_INDEX_IMAGE_TAG_TARGET
+    default: ""
+    documentation: |-
+      ART FBC tag for the OCP version the cluster was upgraded to, e.g.
+      kueue-1.5__v5.0__kueue-rhel9-operator (naming: <group>__v<ocp>__<component>).
+  - name: KUEUE_OPERATOR_SOURCE
+    default: "fbc-operator-catalog"
+    documentation: CatalogSource created by kueue-operator-enable-catalogsource-art and repointed here.
+  - name: KUEUE_OPERATOR_SOURCE_NAMESPACE
+    default: "openshift-marketplace"
+    documentation: Namespace of the KUEUE_OPERATOR_SOURCE CatalogSource.
+  - name: KUEUE_OPERATOR_CHANNEL
+    default: "stable-v1.5"
+    documentation: Channel the Subscription follows; must still be served after the repoint.
+  - name: KUEUE_SMOKE_NAMESPACE
+    default: "kueue-pre-upgrade-smoke"
+    documentation: Namespace where kueue-operator-test-upgrade-smoke-setup created its resources.
+  documentation: |-
+    Post-OCP-upgrade verification for the ART build (no operator-sdk involved).
+
+    Asserts that the pre-upgrade Kueue resources and the installed CSV survived the
+    cluster upgrade, that the operator and operand still run the images the ART FBC
+    declared at install time (never re-resolved from Konflux), and then repoints the
+    CatalogSource at the ART FBC published for the new OCP version and requires that
+    catalog to be READY and to still serve the installed channel.
+
+    Writes the target FBC digest to ${ARTIFACT_DIR}/tested-images.json next to the
+    install-time FBC digest recorded by kueue-operator-enable-catalogsource-art.
+    A newer channel head in the target catalog is reported, not failed: the z-stream
+    a tag carries depends on when ART built that FBC.

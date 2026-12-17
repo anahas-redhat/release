@@ -1,0 +1,16 @@
+chain:
+  as: kueue-operator-test-ocp-upgrade-art
+  steps:
+  - ref: kueue-operator-test-upgrade-smoke-setup
+  - ref: kueue-operator-test-upgrade-ocp
+  - ref: kueue-operator-test-upgrade-art-verify
+  - ref: kueue-operator-test-upgrade-smoke
+  documentation: |-
+    OCP-upgrade coverage for the ART build: creates Kueue resources from the ART
+    operator before the cluster upgrade, performs the OCP upgrade, then verifies the
+    resources, the installed CSV and the ART operator/operand images survived and
+    repoints the CatalogSource at the ART FBC published for the new OCP version
+    before running the post-upgrade admission smoke test.
+
+    Differs from kueue-operator-test-ocp-upgrade (the Konflux variant) only by the
+    kueue-operator-test-upgrade-art-verify step, so the Konflux jobs are unaffected.

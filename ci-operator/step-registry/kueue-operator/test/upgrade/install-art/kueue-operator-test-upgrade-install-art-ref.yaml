@@ -1,0 +1,34 @@
+ref:
+  as: kueue-operator-test-upgrade-install-art
+  from_image:
+    name: cli-jq
+    namespace: ocp
+    tag: latest
+  commands: kueue-operator-test-upgrade-install-art-commands.sh
+  timeout: 2400s
+  resources:
+    requests:
+      cpu: 200m
+      memory: 300Mi
+  env:
+  - name: KUEUE_OPERATOR_SOURCE
+    default: "fbc-operator-catalog"
+    documentation: CatalogSource the Subscription installs from (created by kueue-operator-enable-catalogsource-art).
+  - name: KUEUE_OPERATOR_SOURCE_NAMESPACE
+    default: "openshift-marketplace"
+    documentation: Namespace of the KUEUE_OPERATOR_SOURCE CatalogSource.
+  - name: KUEUE_OPERATOR_CHANNEL
+    default: "stable-v1.5"
+    documentation: Subscription channel; OLM resolves and installs its head CSV.
+  documentation: |-
+    Installs the channel head of the Kueue operator from the ART FBC catalog with a
+    plain OLM Subscription and one explicit InstallPlan approval (Manual approval, so
+    no later z-stream can move the operator mid-job). No operator-sdk and no CSV
+    image patching: the operator is exactly what the ART FBC declares.
+
+    This is the ART counterpart of kueue-operator-test-upgrade-install-bundle for the
+    OCP-upgrade jobs, which therefore run without kueue-operator-image-env-setup.
+    Exports the installed CSV and its operator/operand images to ${SHARED_DIR}/env
+    for kueue-operator-test-upgrade-art-verify, and records them in
+    ${ARTIFACT_DIR}/installed-operator.json. Requires
+    kueue-operator-enable-catalogsource-art to have created the CatalogSource.
